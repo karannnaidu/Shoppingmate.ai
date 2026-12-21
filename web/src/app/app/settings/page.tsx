@@ -35,7 +35,14 @@ export default async function SettingsPage() {
     .from(merchants)
     .where(eq(merchants.id, session.merchant.id))
     .limit(1);
-  const [team, passwordSet] = await Promise.all([listTeam(session.merchant.id), hasPassword(session.user.id)]);
+  // Never let the team list take Settings down (e.g. before its migration runs).
+  const [team, passwordSet] = await Promise.all([
+    listTeam(session.merchant.id).catch(() => ({
+      members: [{ userId: session.user.id, email: session.user.email, name: session.user.name, role: session.role ?? 'owner', joinedAt: new Date() }],
+      invites: [],
+    })),
+    hasPassword(session.user.id).catch(() => false),
+  ]);
   const isOwner = session.role === 'owner';
   const option = (id: Segment) => ({ id, label: SEGMENT_PLAYBOOK[id].label, service: SERVICE_SEGMENTS.has(id) });
   const typeOptions = (Object.keys(SEGMENT_PLAYBOOK) as Segment[]).filter((s) => s !== 'general').map(option);
