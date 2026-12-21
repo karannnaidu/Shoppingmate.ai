@@ -3,7 +3,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { magicLink } from 'better-auth/plugins';
 import { nextCookies } from 'better-auth/next-js';
 import { db, schema } from './db';
-import { sendMagicLink } from './resend';
+import { sendMagicLink, sendPasswordReset } from './resend';
 
 type AuthInstance = ReturnType<typeof betterAuth>;
 
@@ -33,10 +33,17 @@ function getAuth(): AuthInstance {
       ...(process.env.AUTH_TRUSTED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
     ],
     secret: process.env.BETTER_AUTH_SECRET,
-    // Password sign-in exists only for accounts we create ourselves (e.g. the
-    // payment-gateway reviewer's demo login). Nobody can sign up with a
-    // password — brand owners keep using magic links.
-    emailAndPassword: { enabled: true, disableSignUp: true },
+    // Accounts are still created by magic link / Google (no password sign-up),
+    // but any signed-up owner or teammate can add a password — in Settings, or
+    // via "Forgot password?" on the login page (which also sets a first one).
+    emailAndPassword: {
+      enabled: true,
+      disableSignUp: true,
+      minPasswordLength: 8,
+      sendResetPassword: async ({ user, url }) => {
+        await sendPasswordReset(user.email, url);
+      },
+    },
     socialProviders:
       googleClientId && googleClientSecret
         ? {

@@ -2,10 +2,13 @@ import { auth } from './auth';
 import { db } from './db';
 import { eq } from 'drizzle-orm';
 import { merchantOwners, merchants } from '@shoppingmate/db/schema';
+import { asRole, claimPendingInvite, type TeamRole } from './team-repo';
 
 export type DashboardSession = {
   user: { id: string; email: string; name: string | null; image: string | null };
   session: { id: string; expiresAt: Date };
+  /** This login's role on the store: owners manage team, billing and deletion. */
+  role: TeamRole | null;
   merchant: {
     id: string;
     name: string | null;
@@ -30,9 +33,11 @@ export async function getDashboardSession({ headers }: { headers: Headers }): Pr
   const session = await auth.api.getSession({ headers });
   if (!session) return null;
 
-  const ownerRow = await db.query.merchantOwners.findFirst({
+  let ownerRow: { merchantId: string; role: string } | null | undefined = await db.query.merchantOwners.findFirst({
     where: eq(merchantOwners.userId, session.user.id),
   });
+  // A teammate signing in for the first time joins the store that invited them.
+  if (!ownerRow) ownerRow = await claimPendingInvite(session.user).catch(() => null);
 
   let merchant: DashboardSession['merchant'] = null;
   if (ownerRow) {
@@ -69,6 +74,7 @@ export async function getDashboardSession({ headers }: { headers: Headers }): Pr
       image: session.user.image ?? null,
     },
     session: { id: session.session.id, expiresAt: session.session.expiresAt },
+    role: merchant && ownerRow ? asRole(ownerRow.role) : null,
     merchant,
   };
 }

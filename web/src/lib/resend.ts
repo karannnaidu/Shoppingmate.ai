@@ -26,3 +26,28 @@ export async function sendMagicLink(email: string, url: string) {
     html: `<p>Click to sign in:</p><p><a href="${url}">${url}</a></p><p>This link expires in 15 minutes.</p>`,
   });
 }
+
+function esc(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+}
+
+export async function sendPasswordReset(email: string, url: string) {
+  await resend.emails.send({
+    from: process.env.RESEND_FROM ?? 'shoppingmate <onboarding@resend.dev>',
+    to: email,
+    subject: 'Set your shoppingmate password',
+    html: `<p>Use this link to set a new password for your shoppingmate dashboard:</p><p><a href="${url}">${url}</a></p><p>It expires in 1 hour. If you didn't ask for this, you can ignore this email.</p>`,
+  });
+}
+
+export async function sendTeamInvite(opts: { email: string; brand: string; inviter: string; role: 'owner' | 'member'; loginUrl: string }) {
+  const brand = esc(opts.brand);
+  const inviter = esc(opts.inviter);
+  const access = opts.role === 'owner' ? 'full owner access (team, billing and settings)' : 'access to the dashboard';
+  await resend.emails.send({
+    from: process.env.RESEND_FROM ?? 'shoppingmate <onboarding@resend.dev>',
+    to: opts.email,
+    subject: `${opts.inviter} invited you to ${opts.brand} on shoppingmate`,
+    html: `<p>${inviter} gave you ${access} for <strong>${brand}</strong> on shoppingmate.</p><p>Sign in with this email address (${esc(opts.email)}) to join:</p><p><a href="${opts.loginUrl}">${opts.loginUrl}</a></p><p>We'll email you a one-time sign-in link. Once you're in, you can set a password under Settings.</p>`,
+  });
+}

@@ -10,6 +10,9 @@ import { DashHeader } from '@/components/dashboard/v2';
 import { DomainsManager } from '@/components/dashboard/OnboardingWizard';
 import { BusinessTypeForm } from '@/components/dashboard/BusinessTypeForm';
 import { CustomerCareForm } from '@/components/dashboard/CustomerCareForm';
+import { TeamCard } from '@/components/dashboard/TeamCard';
+import { PasswordCard } from '@/components/dashboard/PasswordCard';
+import { hasPassword, listTeam } from '@/lib/team-repo';
 import { db } from '@/lib/db';
 import { merchants } from '@shoppingmate/db/schema';
 import { eq } from 'drizzle-orm';
@@ -32,6 +35,8 @@ export default async function SettingsPage() {
     .from(merchants)
     .where(eq(merchants.id, session.merchant.id))
     .limit(1);
+  const [team, passwordSet] = await Promise.all([listTeam(session.merchant.id), hasPassword(session.user.id)]);
+  const isOwner = session.role === 'owner';
   const option = (id: Segment) => ({ id, label: SEGMENT_PLAYBOOK[id].label, service: SERVICE_SEGMENTS.has(id) });
   const typeOptions = (Object.keys(SEGMENT_PLAYBOOK) as Segment[]).filter((s) => s !== 'general').map(option);
   // What we'd pick on our own (ignoring the owner's saved choice).
@@ -39,7 +44,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-6 max-w-3xl">
-      <DashHeader title="Settings" description="How your assistant sounds and looks on your site, where new leads go, and the line that puts it on your store." />
+      <DashHeader title="Settings" description="How your assistant sounds and looks on your site, where new leads go, who on your team can sign in, and the line that puts it on your store." />
       <BusinessTypeForm options={typeOptions} current={profile?.businessType ?? ''} detected={detectedType} />
       <PersonaForm initial={session.merchant.persona} />
       <WidgetPlacementForm
@@ -66,7 +71,9 @@ export default async function SettingsPage() {
         </p>
         <DomainsManager />
       </section>
-      <DangerZone merchantId={session.merchant.id} />
+      <TeamCard members={team.members} invites={team.invites} currentUserId={session.user.id} isOwner={isOwner} />
+      <PasswordCard email={session.user.email} hasPassword={passwordSet} />
+      {isOwner && <DangerZone merchantId={session.merchant.id} />}
     </div>
   );
 }

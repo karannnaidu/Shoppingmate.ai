@@ -15,6 +15,24 @@ export const merchantOwners = pgTable(
   }),
 );
 
+// Team access: an owner invites a teammate by email. The invite is claimed the
+// first time someone signs in with that (verified) email — see
+// getDashboardSession — which turns it into a merchant_owners row.
+export const merchantInvites = pgTable(
+  'merchant_invites',
+  {
+    merchantId: text('merchant_id').notNull().references(() => merchants.id, { onDelete: 'cascade' }),
+    email: text('email').notNull(),
+    role: text('role').notNull().default('member'),
+    invitedBy: text('invited_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.merchantId, t.email] }),
+  }),
+);
+
 export const brandKbDocuments = pgTable('brand_kb_documents', {
   id: uuid('id').primaryKey().defaultRandom(),
   merchantId: text('merchant_id').notNull().references(() => merchants.id, { onDelete: 'cascade' }),
@@ -75,6 +93,7 @@ export const razorpayEvents = pgTable('razorpay_events', {
 });
 
 export type MerchantOwner = typeof merchantOwners.$inferSelect;
+export type MerchantInvite = typeof merchantInvites.$inferSelect;
 export type BrandKbDocument = typeof brandKbDocuments.$inferSelect;
 export type BrandKbChunk = typeof brandKbChunks.$inferSelect;
 export type Alert = typeof alerts.$inferSelect;

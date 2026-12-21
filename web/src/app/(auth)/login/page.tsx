@@ -21,12 +21,15 @@ export default async function LoginPage({
   if (session) redirect(next);
 
   const error = typeof sp.error === 'string' ? sp.error : undefined;
+  const initialEmail = typeof sp.email === 'string' ? sp.email.slice(0, 200) : '';
   const notice =
     error === 'INVALID_TOKEN' || error === 'EXPIRED_TOKEN'
       ? 'That sign-in link has already been used or has expired. Links work once and last 15 minutes — enter your email for a fresh one.'
       : error
         ? 'Something went wrong signing you in. Please request a new link.'
-        : null;
+        : sp.reset === '1'
+          ? 'Password saved. Sign in with your email and new password.'
+          : null;
   return (
     <>
       {notice && (
@@ -34,7 +37,7 @@ export default async function LoginPage({
           {notice}
         </p>
       )}
-      <MagicLinkForm mode="login" callbackURL={next} />
+      <MagicLinkForm mode="login" callbackURL={next} initialEmail={initialEmail} />
     </>
   );
 }

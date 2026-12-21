@@ -98,9 +98,13 @@ export default async function BillingPage() {
             </p>
           </div>
           {subscribed ? (
-            <form action="/api/billing/cancel" method="post">
-              <Button type="submit" variant="outline" size="sm">Cancel subscription</Button>
-            </form>
+            session.role === 'member' ? (
+              <p className="text-xs text-text-muted">Only a store owner can cancel the plan.</p>
+            ) : (
+              <form action="/api/billing/cancel" method="post">
+                <Button type="submit" variant="outline" size="sm">Cancel subscription</Button>
+              </form>
+            )
           ) : (
             <form action="/api/billing/checkout-session" method="post">
               <input type="hidden" name="plan" value={session.merchant.plan} />

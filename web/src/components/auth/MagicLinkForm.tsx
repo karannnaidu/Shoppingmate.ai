@@ -12,11 +12,14 @@ import { PasswordSignIn } from '@/components/auth/PasswordSignIn';
 export function MagicLinkForm({
   mode,
   callbackURL,
+  initialEmail = '',
 }: {
   mode: 'login' | 'signup';
   callbackURL: string;
+  /** Pre-filled from a team invite link (?email=). */
+  initialEmail?: string;
 }) {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -103,7 +106,7 @@ export function MagicLinkForm({
       </h1>
       <p className="mt-2.5 text-[15px] text-text-secondary">
         {mode === 'login'
-          ? "Enter your email and we'll send you a link to sign in — no password."
+          ? "Enter your email and we'll send you a link to sign in — or use your password if you've set one."
           : 'Create your account with just your email — no password. Plans start at $30/month; you choose yours inside.'}
       </p>
 
@@ -140,7 +143,7 @@ export function MagicLinkForm({
             {loading ? 'Sending…' : mode === 'login' ? 'Email me a sign-in link' : 'Create my account'}
           </Button>
         </form>
-        {mode === 'login' && <PasswordSignIn callbackURL={callbackURL} />}
+        {mode === 'login' && <PasswordSignIn callbackURL={callbackURL} initialEmail={initialEmail} />}
         <p className="text-center text-sm text-text-muted">
           {mode === 'login' ? (
             <>
