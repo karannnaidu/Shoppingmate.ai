@@ -29,7 +29,7 @@ export const RELEASES: Release[] = [
       { kind: 'new', text: 'Team access: invite teammates by email from Settings → Team. Owners manage the team, billing and the store; members can use everything else. Invitees join the moment they sign in with the invited email.' },
       { kind: 'improved', text: 'The assistant on shoppingmate.shop now explains that Olivia works for service businesses as well as online stores, and can show a quick example of taking a booking or enquiry for a clinic, salon or restaurant.' },
     ],
-    commits: ['1e56272', '414c351'],
+    commits: ['1e56272', '414c351', '906e6d0'],
   },
   {
     date: '2026-11-10',
