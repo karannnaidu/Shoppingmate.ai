@@ -20,6 +20,18 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-21',
+    title: 'Passwords, team access — and a demo for service businesses',
+    summary:
+      'Sign in with a password instead of waiting for an email link, give your team their own logins, and the live demo on our website now shows how Olivia works for clinics, salons, restaurants and other service businesses.',
+    changes: [
+      { kind: 'new', text: 'Set a password under Settings → Sign-in & password, then sign in with your email and password. Email links keep working, and “Forgot password?” on the sign-in page emails you a link to set a new one.' },
+      { kind: 'new', text: 'Team access: invite teammates by email from Settings → Team. Owners manage the team, billing and the store; members can use everything else. Invitees join the moment they sign in with the invited email.' },
+      { kind: 'improved', text: 'The assistant on shoppingmate.shop now explains that Olivia works for service businesses as well as online stores, and can show a quick example of taking a booking or enquiry for a clinic, salon or restaurant.' },
+    ],
+    commits: ['1e56272', '414c351'],
+  },
+  {
     date: '2026-11-10',
     title: 'An extra-small chat button',
     summary: 'For stores that want the assistant present but out of the way, the launcher now comes in an extra-small size.',
