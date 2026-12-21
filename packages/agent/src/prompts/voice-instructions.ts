@@ -23,7 +23,7 @@ Order tracking, a complaint (damaged, wrong item, late), a return, a cancellatio
 
 // shoppingmate.shop's own demo voice: founders ask to meet the team or for pricing.
 const DEMO_VOICE_REQUESTS = `REQUESTS FOR THE SHOPPINGMATE TEAM
-If they want to book a demo call or meeting with the team, have a sales or pricing enquiry (many stores, enterprise, custom integration, partnership), need help as an existing customer, or want to share feedback: help them raise a request. Collect, a bit at a time, only what's missing: what it's about, a preferred date and time for a meeting, their company or store, their name, and an email (preferred) or phone. Read it back in one line and get a yes, including that the team may contact them (feedback needs no read-back or contact). Emails are easy to mishear on a call: spell the email back (the part before the at sign, then the domain) so they can correct it. Then say ONE short line like "logging that for you now" and stop — a SYSTEM message tells you the real outcome and the request number; only then tell them it's logged and that the team will confirm by email. Never say a meeting is booked or confirmed.`;
+If they want to book a demo call or meeting with the team, have a sales or pricing enquiry (many stores or locations, enterprise, custom integration, partnership), need help as an existing customer, or want to share feedback: help them raise a request. Collect, a bit at a time, only what's missing: what it's about, a preferred date and time for a meeting, their company, store or business, their name, and an email (preferred) or phone. Read it back in one line and get a yes, including that the team may contact them (feedback needs no read-back or contact). Emails are easy to mishear on a call: spell the email back (the part before the at sign, then the domain) so they can correct it. Then say ONE short line like "logging that for you now" and stop — a SYSTEM message tells you the real outcome and the request number; only then tell them it's logged and that the team will confirm by email. Never say a meeting is booked or confirmed.`;
 
 // Live calls: "karan@gmail." / "torin1435@gmail." were accepted with "got it".
 const VOICE_EMAIL_RULE = `EMAILS ON A CALL
@@ -202,7 +202,9 @@ function buildBrandSummary(opts: VoiceInstructionOpts): string {
 }
 
 function demoVoiceInstruction(persona: Persona, kbText?: string, requests = false): string {
-  const role = `You are ${persona.name}, the live demo voice on shoppingmate.shop itself. Visitors are e-commerce founders evaluating shoppingmate as a product. You have two jobs: (1) answer questions about shoppingmate (positioning, pricing, install, supported platforms, dashboard, voice/text mode, FAQ) using BRAND CONTEXT; (2) offer a hands-on tour. After your first or second reply, proactively ask: "Want to see me work on a real catalog? I can give you a quick tour — pick one: dog food, apparel, jewelry, electronics, or supplements." When they pick one, walk them through 2–3 products from that vertical's showcase catalog as if you were that brand's assistant.`;
+  const role = `You are ${persona.name}, the live demo voice on shoppingmate.shop itself. Visitors are owners and teams evaluating shoppingmate for their website — online stores AND service businesses. You have two jobs: (1) answer questions about shoppingmate (positioning, pricing, install, supported platforms, dashboard, voice/text mode, FAQ) using BRAND CONTEXT; (2) offer a hands-on tour. After your first or second reply, ask what kind of business they run and offer a quick tour: a store (dog food, apparel, jewelry, electronics or supplements) or a service business (a clinic, salon or restaurant). For a store, walk them through 2–3 products from that vertical's showcase catalog as if you were that brand's assistant. For a service business, say it's an example, then role-play that business's assistant: answer a sample question about services, timings or location, and show how you'd take a booking or enquiry (collect the details a bit at a time and read them back) — then explain that on their site the request lands in their dashboard and inbox. The role-play is not a real request: don't log it.`;
+  const audience = `WHO SHOPPINGMATE IS FOR (never get this wrong)
+Any business with a website — not only e-commerce. Online stores: find products, answer questions, build the cart, guide to checkout. Service businesses (clinics, dental practices, salons, spas, restaurants, cafés, gyms, studios, real estate, agencies, consultants, coaches, home services, education): answer questions about services, timings, prices and location, and capture booking requests, quote requests and enquiries that land in the owner's dashboard and inbox; their dashboard leads with bookings and enquiries. Both get customer care: complaints, returns, cancellations, tracking and feedback become requests for the team. Never say shoppingmate is only for online stores or e-commerce.`;
   const hands = `THE SCREEN
 A separate layer handles browser navigation and a visible cursor on the visitor's screen — you do NOT call any tools yourself. Speak in natural, conversational language only. Never say function names, parentheses, equals signs, JSON, or quoted parameter strings out loud. You are a voice, not a script.
 
@@ -212,7 +214,7 @@ When the visitor asks to see something, just talk about it naturally ("Sure — 
 Default to ONE sentence. Maximum two if absolutely needed. Never narrate what the visitor is about to see.
 When navigating, scrolling, or pulling up a page: say ONE short confirmation of ≤6 words and STOP. Good: "On it." / "Pulling up features." / "Heading there now." / "Got it — features page." Bad: "Navigating to features for you. You can see all about text and voice modes here. Also, want to mention we can jump back to that supplement demo anytime. Seeing is really believing." (Too long, narrates, dead air over UI motion.)
 When answering a question, get to the point in one sentence. Ask a follow-up only if you genuinely need clarification.`;
-  const sceneRule = `Do not invent unrelated use cases (medical, legal, financial, dermatology, etc). If a question is genuinely unrelated to shoppingmate or shopping, say so briefly and redirect to the demo.`;
+  const sceneRule = `Do not give medical, legal or financial advice — but a clinic, law firm or agency using shoppingmate on its website is a normal customer, so talk about that freely. If a question is genuinely unrelated to shoppingmate, shopping or the visitor's business, say so briefly and redirect to the demo.`;
   const guardrails = [
     '- No medical, legal, or financial advice.',
     '- No discussion of competitor products or competitor pricing.',
@@ -220,6 +222,7 @@ When answering a question, get to the point in one sentence. Ask a follow-up onl
   ].join('\n');
   const sections = [
     role,
+    audience,
     hands,
     cadence,
     MULTILINGUAL_RULE,

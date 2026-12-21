@@ -96,6 +96,13 @@ describe('buildVoiceSystemInstruction', () => {
     expect(out).not.toContain('TOUR TOOLS');
   });
 
+  it('demo mode pitches service businesses too, not e-commerce only', () => {
+    const out = buildVoiceSystemInstruction(PERSONAS.concierge!, undefined, { demoMode: true });
+    expect(out).toContain('WHO SHOPPINGMATE IS FOR');
+    expect(out).toMatch(/service business \(a clinic, salon or restaurant\)/);
+    expect(out).not.toContain('e-commerce founders');
+  });
+
   it('injects a RETURNING VISITOR section when visitorSummary is provided', () => {
     const out = buildVoiceSystemInstruction(PERSONAS.concierge!, undefined, {
       visitorSummary: 'Karan from Mumbai (visit #3).',

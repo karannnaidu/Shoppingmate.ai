@@ -256,6 +256,16 @@ describe('VISITOR AWARENESS section', () => {
   });
 });
 
+describe('demo prompt audience', () => {
+  it('pitches service businesses too, never e-commerce only', () => {
+    const p = buildSystemPrompt(merchant, { demoMode: true });
+    expect(p).toContain('online stores AND service businesses');
+    expect(p).toMatch(/clinic, salon or restaurant/);
+    expect(p).toContain('NEVER say shoppingmate is only for e-commerce');
+    expect(p).not.toContain('e-commerce founders');
+  });
+});
+
 describe('CUSTOMER CARE section', () => {
   it('logs feedback straight away (no read-back) and never claims a log without the tool', () => {
     const prev = process.env.CASE_CAPTURE;
